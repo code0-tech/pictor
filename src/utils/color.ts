@@ -4,6 +4,12 @@ export type Color = "primary" | "secondary" | "tertiary" | "info" | "success" | 
 
 export const Colors: Color[] = ["primary", "secondary", "info", "success", "warning", "error"]
 
+const NAMED_COLORS: ReadonlySet<string> = new Set<Color>(["primary", "secondary", "tertiary", "info", "success", "warning", "error"])
+
+/** Returns true if `value` is one of the predefined named {@link Color}s. */
+export const isColor = (value: unknown): value is Color =>
+    typeof value === "string" && NAMED_COLORS.has(value)
+
 type RGBA = {
     r: number
     g: number

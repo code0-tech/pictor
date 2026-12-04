@@ -1,5 +1,5 @@
 import React, {CSSProperties} from "react"
-import {hashToColor, withAlpha} from "../../utils"
+import {hashToColor} from "../../utils"
 import {GanttProps} from "./Gantt"
 import {GanttItem} from "./GanttItem"
 import {GanttHeader} from "./GanttHeader"
@@ -281,7 +281,7 @@ export const GanttGroup: React.FC<GanttGroupProps> = (props) => {
                                           45deg, 
                                           transparent, 
                                           transparent 2px, 
-                                          ${withAlpha(hashToColor(props.id!.replace("target", "source")), 0.5)} 4px
+                                          color-mix(in srgb, ${hashToColor(props.id!.replace("target", "source"))} 50%, transparent) 4px
                                         )
                                     `,
                                         left: `${positionFor(itemMinStart, itemMinStart + step).left}px`,
@@ -297,7 +297,7 @@ export const GanttGroup: React.FC<GanttGroupProps> = (props) => {
                                           45deg, 
                                           transparent, 
                                           transparent 2px, 
-                                          ${withAlpha(hashToColor(props.id!.replace("target", "source")), 0.5)} 4px
+                                          color-mix(in srgb, ${hashToColor(props.id!.replace("target", "source"))} 50%, transparent) 4px
                                         )
                                     `,
                                         left: `${positionFor(itemMaxEnd - step, itemMaxEnd).left}px`,

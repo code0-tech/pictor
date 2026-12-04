@@ -12,7 +12,7 @@ import {
     IconTextGrammar
 } from "@tabler/icons-react";
 import {Text} from "../text/Text";
-import {hashToColor, withAlpha} from "../../utils";
+import {hashToColor} from "../../utils";
 import {Tooltip, TooltipContent, TooltipPortal, TooltipTrigger} from "../tooltip/Tooltip";
 import {Spacing} from "../spacing/Spacing";
 import {Editor} from "../editor/Editor";
@@ -164,7 +164,7 @@ export const GanttExample = () => {
                           h={"31px"}
                           style={{
                               background: "transparent",
-                              backgroundImage: `repeating-linear-gradient(45deg, transparent, transparent 2px, ${withAlpha(item.data.color, 0.25)} 4px, ${withAlpha(item.data.color, 0.25)} 4px)`
+                              backgroundImage: `repeating-linear-gradient(45deg, transparent, transparent 2px, color-mix(in srgb, ${item.data.color} 25%, transparent) 4px, color-mix(in srgb, ${item.data.color} 25%, transparent) 4px)`
                           }}
                           w={"100%"}>
                         <></>

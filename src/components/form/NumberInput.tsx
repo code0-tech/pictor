@@ -1,3 +1,5 @@
+"use client"
+
 import React, {RefObject} from "react";
 import {Input, InputProps} from "./Input";
 import {IconMinus, IconPlus} from "@tabler/icons-react";

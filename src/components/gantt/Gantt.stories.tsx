@@ -1,5 +1,6 @@
 import {Meta} from "@storybook/react-vite";
-import {Gantt, getRelativeValue} from "./Gantt";
+import {Gantt} from "./Gantt";
+import {getRelativeValue} from "./Gantt.utils";
 import React from "react";
 import {Container} from "../container/Container";
 import {Card} from "../card/Card";

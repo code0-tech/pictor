@@ -1,3 +1,5 @@
+"use client"
+
 import React, {CSSProperties} from "react"
 import {hashToColor, withAlpha} from "../../utils"
 import {GanttProps} from "./Gantt"

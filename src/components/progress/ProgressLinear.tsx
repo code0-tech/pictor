@@ -1,3 +1,5 @@
+"use client"
+
 import {ComponentProps, mergeComponentProps} from "../../utils";
 import * as Radix from "@radix-ui/react-progress"
 import React, {CSSProperties} from "react";

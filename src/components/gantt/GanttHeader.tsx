@@ -1,3 +1,5 @@
+"use client"
+
 import React, {CSSProperties} from "react"
 import {Component, mergeComponentProps} from "../../utils"
 import {Text} from "../text/Text"

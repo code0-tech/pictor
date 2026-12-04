@@ -1,3 +1,5 @@
+"use client"
+
 import React from "react"
 import {Editor} from "../editor/Editor"
 import {StreamLanguage, syntaxTree} from "@codemirror/language"

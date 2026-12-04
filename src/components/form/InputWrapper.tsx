@@ -1,3 +1,5 @@
+"use client"
+
 import {Component, mergeComponentProps} from "../../utils";
 import React from "react";
 import {ValidationProps} from "./useForm";

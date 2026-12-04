@@ -1,3 +1,5 @@
+"use client"
+
 import {DateInput as ArkDateInput, DatePicker, DateValue} from "@ark-ui/react";
 import {fromDate, getLocalTimeZone, toZoned} from "@internationalized/date";
 import {IconChevronDown} from "@tabler/icons-react";

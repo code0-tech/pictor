@@ -1,3 +1,5 @@
+"use client"
+
 import React from "react";
 import "./DataTable.style.scss"
 import {Component, mergeComponentProps} from "../../utils";

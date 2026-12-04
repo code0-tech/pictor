@@ -1,3 +1,5 @@
+"use client"
+
 import React from "react";
 import {Menu, MenuContent, MenuTrigger} from "../menu/Menu";
 import {CompletionContext} from "@codemirror/autocomplete";

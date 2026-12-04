@@ -1,3 +1,5 @@
+"use client"
+
 import React from "react";
 import {Color, ComponentProps, springs, useObservedValue, useReducedMotionSafe} from "../../utils";
 import {Item, Root, ToggleGroupItemProps, ToggleGroupSingleProps} from "@radix-ui/react-toggle-group";

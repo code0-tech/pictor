@@ -1,10 +1,11 @@
+@use "sass:math";
 @use "../../styles/helpers";
 @use "../../styles/box";
 @use "../../styles/variables";
 
 .segmented-control {
 
-  padding: variables.$xxs / 2;
+  padding: math.div(variables.$xxs, 2);
   gap: variables.$xxs;
   display: flex;
   flex-wrap: nowrap;
@@ -33,7 +34,7 @@
       @include box.box(variables.$secondary);
       @include helpers.disabled();
       background: transparent;
-      border-radius: variables.$borderRadius - (variables.$xxs / 2);
+      border-radius: variables.$borderRadius - (math.div(variables.$xxs, 2));
       box-shadow: none;
     }
 
@@ -54,7 +55,7 @@
     position: absolute;
     inset: 0;
     z-index: 0;
-    border-radius: variables.$borderRadius - (variables.$xxs / 2);
+    border-radius: variables.$borderRadius - (math.div(variables.$xxs, 2));
     background: helpers.backgroundColor(variables.$secondary, 2);
     pointer-events: none;
   }

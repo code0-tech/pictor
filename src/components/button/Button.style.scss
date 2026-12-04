@@ -1,3 +1,5 @@
+@use "sass:list";
+@use "sass:map";
 @use "../../styles/helpers";
 @use "../../styles/box";
 @use "../../styles/variables";
@@ -81,10 +83,13 @@
 }
 
 @each $name, $size in variables.$sizes {
-  $keys: map-keys(variables.$sizes);
-  $index: index($keys, $name);
+  $keys: map.keys(variables.$sizes);
+  $index: list.index($keys, $name);
+  $next-size: $size;
 
-  $next-size: if($index < length($keys), map-get(variables.$sizes, nth($keys, $index + 1)), $size);
+  @if $index < list.length($keys) {
+    $next-size: map.get(variables.$sizes, list.nth($keys, $index + 1));
+  }
 
   .button--#{$name} {
     padding: $size $next-size;

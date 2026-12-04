@@ -1,9 +1,10 @@
+@use "sass:math";
 @use "../../styles/helpers";
 @use "../../styles/box";
 @use "../../styles/variables";
 
 .badge {
-  padding: variables.$xxs / 3 variables.$xxs;
+  padding: math.div(variables.$xxs, 3) variables.$xxs;
   display: inline-flex;
   font-size: variables.$xs;
   width: fit-content;

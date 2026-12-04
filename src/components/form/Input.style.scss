@@ -31,7 +31,7 @@
   &__left, &__right {
     display: flex;
     align-items: stretch;
-    margin: $padding / 4;
+    margin: math.div($padding, 4);
     gap: $padding;
 
     > button {
@@ -47,7 +47,7 @@
     &--placeholder {
       @include box.box(variables.$primary);
       @include helpers.fontStyle();
-      border-radius: variables.$borderRadius - ($padding / 4);
+      border-radius: variables.$borderRadius - (math.div($padding, 4));
       padding: $padding;
       box-shadow: none;
     }
@@ -137,7 +137,7 @@
     display: flex;
     align-items: center;
     font-size: variables.$sm;
-    gap: $padding / 2;
+    gap: math.div($padding, 2);
     margin-top: $padding;
 
     & {

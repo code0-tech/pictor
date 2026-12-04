@@ -11,7 +11,7 @@
   width: 100%;
   align-items: start;
   box-sizing: border-box;
-  gap: $padding / 4;
+  gap: math.div($padding, 4);
 
   & {
     @include box.box(variables.$tertiary, variables.$white, variables.$white);
@@ -54,7 +54,7 @@
     justify-content: center;
     min-height: 30px;
     gap: $padding;
-    margin: $padding / 4 $padding / 4;
+    margin: math.div($padding, 4) math.div($padding, 4);
 
     &--action {
       padding: 0;
@@ -63,7 +63,7 @@
     &--placeholder {
       @include box.box(variables.$primary);
       @include helpers.fontStyle();
-      border-radius: variables.$borderRadius - ($padding / 4);
+      border-radius: variables.$borderRadius - (math.div($padding, 4));
       padding: $padding;
       box-shadow: none;
     }

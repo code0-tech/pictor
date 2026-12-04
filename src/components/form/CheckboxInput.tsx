@@ -1,3 +1,5 @@
+"use client"
+
 import React from "react";
 import {Checkbox, CheckboxIndicator, CheckboxProps, CheckedState} from "@radix-ui/react-checkbox"
 import {InputProps} from "./Input";

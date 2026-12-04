@@ -1,3 +1,5 @@
+"use client"
+
 import React from "react";
 import {TargetAndTransition, Transition, useReducedMotion} from "motion/react";
 

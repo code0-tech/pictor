@@ -1,3 +1,5 @@
+"use client"
+
 import "./Button.style.scss"
 import React, {ReactNode} from "react";
 import {Component, Sizes, Color, mergeComponentProps} from "../../utils";

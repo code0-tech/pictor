@@ -1,6 +1,8 @@
+"use client"
+
 import React, {isValidElement} from "react"
 import {createPortal} from "react-dom"
-import {Component, hashToColor, mergeComponentProps} from "../../utils"
+import {Component, hashToColor, mergeComponentProps, useIsApplePlatform} from "../../utils"
 import {ValidationProps} from "../form"
 import CodeMirror, {
     Decoration,
@@ -106,6 +108,7 @@ const isReactNode = (value: any): value is React.ReactNode => {
 }
 
 export const Editor: React.FC<EditorProps> = (props) => {
+    const isApplePlatform = useIsApplePlatform()
     const {
         language,
         tokenizer,
@@ -455,7 +458,7 @@ export const Editor: React.FC<EditorProps> = (props) => {
                     <Flex style={{gap: "0.35rem", textWrap: "nowrap"}} align={"center"}>
                         <Flex style={{gap: "0.35rem"}} align={"center"}>
                             <Badge color={"secondary"} border>
-                                <Text>{navigator !== undefined && /Mac/.test(navigator.userAgent) ? "⌃" : "strg"}</Text>
+                                <Text>{isApplePlatform ? "⌃" : "strg"}</Text>
                                 <Text>+</Text>
                                 <IconSpace size={13}/>
                             </Badge>

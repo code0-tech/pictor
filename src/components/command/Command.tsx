@@ -1,3 +1,5 @@
+"use client"
+
 import React from "react"
 import {Command as CommandPrimitive} from "cmdk"
 import {ComponentProps, mergeComponentProps} from "../../utils"

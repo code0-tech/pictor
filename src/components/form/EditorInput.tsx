@@ -1,3 +1,5 @@
+"use client"
+
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react"
 import {createEditor, Descendant, Editor, Node as SlateNode, Range, Text, Transforms} from "slate"
 import {Editable, ReactEditor, RenderElementProps, RenderLeafProps, Slate, withReact} from "slate-react"

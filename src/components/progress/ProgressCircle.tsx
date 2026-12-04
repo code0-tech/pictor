@@ -1,3 +1,5 @@
+"use client"
+
 import {mergeComponentProps} from "../../utils";
 import {
     ProgressCircle as ArkProgressCircle,

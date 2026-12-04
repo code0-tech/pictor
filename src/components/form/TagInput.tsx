@@ -1,3 +1,5 @@
+"use client"
+
 import React, {useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState} from "react"
 import {
     EditorInput,

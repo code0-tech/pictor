@@ -3,7 +3,7 @@ import React from "react";
 import {Badge} from "./Badge";
 import {Button} from "../button/Button";
 import {IconGitBranch} from "@tabler/icons-react";
-import {Colors as BadgeVariants} from "../../utils";
+import {Colors as BadgeVariants, hashToColor} from "../../utils";
 
 const meta: Meta = {
     title: "Badge",
@@ -21,6 +21,26 @@ export const Variants = () => {
             })
         }
 
+    </>
+}
+
+export const CustomColors = () => {
+    const colors = [
+        hashToColor("gid://sagittarius/Flow/1"),
+        hashToColor("gid://sagittarius/Flow/2"),
+        hashToColor("gid://sagittarius/Flow/3"),
+        "#29BF12",
+        "rgb(255, 120, 0)",
+    ]
+
+    return <>
+        {
+            colors.map(value => {
+                return <Badge key={value} style={{marginRight: ".5rem"}} color={value}>
+                    {value}
+                </Badge>
+            })
+        }
     </>
 }
 

@@ -254,6 +254,41 @@ export const Header = () => {
 }
 
 
+/**
+ * Rows with onSelect: Tab into the table, move with ArrowUp/ArrowDown/Home/End,
+ * select with Enter or Space. The button inside a row keeps its own keys.
+ */
+export const Selectable = () => {
+
+    const testData = Array.from({length: 6}, (_, i) => ({
+        name: `Project ${i + 1}`,
+        payload: {id: String(i + 1)},
+    }))
+
+    const [selected, setSelected] = React.useState<string>("–")
+
+    return <>
+        <Text>Selected: {selected}</Text>
+        <Spacing spacing={"md"}/>
+        <DataTable data={testData} onSelect={(item: any) => setSelected(item?.name ?? "–")}>
+            {(item: any) => <>
+                <DataTableColumn>
+                    <Text>{item.name}</Text>
+                </DataTableColumn>
+                <DataTableColumn>
+                    <Text>{item.payload.id}</Text>
+                </DataTableColumn>
+                <DataTableColumn>
+                    <Button onClick={event => event.stopPropagation()}>
+                        <IconDotsVertical size={13}/>
+                    </Button>
+                </DataTableColumn>
+            </>}
+        </DataTable>
+    </>
+}
+
+
 export default {
     title: "DataTable",
     component: Default,

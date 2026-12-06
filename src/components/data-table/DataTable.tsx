@@ -118,17 +118,61 @@ export const DataTable = <T, >(props: DataTableProps<T>) => {
         ? sortedData.slice(currentPage * pageSize, currentPage * pageSize + pageSize)
         : typeof limit === "number" ? sortedData.slice(0, limit) : sortedData
 
+    const selectable = !!onSelect
+    
+    const [selectedItem, setSelectedItem] = React.useState<T | undefined>(undefined)
+    const selectedIndex = selectable ? visibleData.indexOf(selectedItem as T) : -1
+
+    const selectItem = (item: T | undefined) => {
+        setSelectedItem(item)
+        onSelect?.(item)
+    }
+
+    const handleRowKeyDown = (event: React.KeyboardEvent<HTMLTableRowElement>, item: T) => {
+        if (event.target !== event.currentTarget) return
+
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault()
+            selectItem(item)
+            return
+        }
+
+        const row = event.currentTarget
+        const target = event.key === "ArrowDown" ? row.nextElementSibling
+            : event.key === "ArrowUp" ? row.previousElementSibling
+                : event.key === "Home" ? row.parentElement?.firstElementChild
+                    : event.key === "End" ? row.parentElement?.lastElementChild
+                        : undefined
+
+        if (target === undefined) return
+        event.preventDefault()
+        if (target instanceof HTMLElement && target.hasAttribute("tabindex")) target.focus()
+    }
+
     // @ts-ignore
-    const table = <table {...mergeComponentProps("data-table", rest)}>
+    const table = <table {...mergeComponentProps("data-table", {...(selectable ? {role: "grid"} : {}), ...rest})}>
         {headerNode}
         <tbody>
         {visibleData.map((item, i) => {
-            return <tr key={i} className={"data-table__row"} onClick={() => onSelect?.(item)}>
+            if (!selectable) return <tr key={i} className={"data-table__row"}>
+                {renderRow?.(item, i)}
+            </tr>
+
+            const isSelected = i === selectedIndex
+            // roving tabindex: only one row is in the tab order, arrow keys move between rows
+            const inTabOrder = selectedIndex === -1 ? i === 0 : isSelected
+
+            return <tr key={i}
+                       className={"data-table__row data-table__row--selectable"}
+                       tabIndex={inTabOrder ? 0 : -1}
+                       aria-selected={isSelected}
+                       onClick={() => selectItem(item)}
+                       onKeyDown={event => handleRowKeyDown(event, item)}>
                 {renderRow?.(item, i)}
             </tr>
         })}
         {sortedData.length === 0 && !loading && emptyComponent ? (
-            <tr className={"data-table__row"} onClick={() => onSelect?.(undefined)}>
+            <tr className={"data-table__row"} onClick={() => selectItem(undefined)}>
                 {emptyComponent}
             </tr>
         ) : null}

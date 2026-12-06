@@ -1,4 +1,4 @@
-import React, {ReactElement, RefObject} from "react";
+import React, {ReactElement} from "react";
 import {Input, InputProps} from "./Input";
 import {IconEye, IconX} from "@tabler/icons-react";
 import {Button, ButtonProps} from "../button/Button";
@@ -14,11 +14,10 @@ interface PasswordInputProps extends Omit<InputProps<string | null>, "wrapperCom
 }
 
 
-export const PasswordInput: React.ForwardRefExoticComponent<PasswordInputProps> = React.forwardRef((props, ref: RefObject<HTMLElement>) => {
-
-    ref = ref || React.useRef<HTMLInputElement>(null)
+export const PasswordInput: React.FC<PasswordInputProps> = (props) => {
 
     const {
+        ref,
         clearable = true,
         visible = true,
         right,
@@ -26,17 +25,20 @@ export const PasswordInput: React.ForwardRefExoticComponent<PasswordInputProps> 
         ...rest
     } = props
 
+    const inputRef = React.useRef<HTMLInputElement>(null)
+    React.useImperativeHandle(ref, () => inputRef.current!)
+
     const toClearable = (event: React.MouseEvent<HTMLButtonElement>) => {
-        clearInputElement(ref.current)
+        clearInputElement(inputRef.current)
         event.stopPropagation()
         event.preventDefault()
         return false
     }
 
     const toVisible = (event: React.MouseEvent<HTMLButtonElement>) => {
-        if (ref.current instanceof HTMLInputElement) {
-            if (ref.current.type === "password") ref.current.type = "text"
-            else if (ref.current.type === "text") ref.current.type = "password"
+        if (inputRef.current instanceof HTMLInputElement) {
+            if (inputRef.current.type === "password") inputRef.current.type = "text"
+            else if (inputRef.current.type === "text") inputRef.current.type = "password"
         }
         event.stopPropagation()
         event.preventDefault()
@@ -65,7 +67,7 @@ export const PasswordInput: React.ForwardRefExoticComponent<PasswordInputProps> 
             </ButtonGroup> : undefined}
             rightType={"action"}
             type={"password"}
-            ref={ref as RefObject<HTMLInputElement>}
+            ref={inputRef}
             {...(formValidation ? {
                 formValidation: usesPasswordValidation ? {
                     setValue: formValidation.setValue,
@@ -98,7 +100,7 @@ export const PasswordInput: React.ForwardRefExoticComponent<PasswordInputProps> 
         }
     </>
 
-})
+}
 
 export const passwordValidation = (value: string | null): string | null => {
     if (!value) return "12345"

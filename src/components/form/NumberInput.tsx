@@ -1,4 +1,4 @@
-import React, {RefObject} from "react";
+import React from "react";
 import {Input, InputProps} from "./Input";
 import {IconMinus, IconPlus} from "@tabler/icons-react";
 import {Button} from "../button/Button";
@@ -9,26 +9,28 @@ interface NumberInputProps extends Omit<InputProps<string | null>, "wrapperCompo
 
 }
 
-export const NumberInput: React.ForwardRefExoticComponent<NumberInputProps> = React.forwardRef((props, ref: RefObject<HTMLInputElement>) => {
-
-    ref = ref || React.useRef(null)
+export const NumberInput: React.FC<NumberInputProps> = (props) => {
 
     const {
+        ref,
         step = 1,
         ...rest
     } = props
 
+    const inputRef = React.useRef<HTMLInputElement>(null)
+    React.useImperativeHandle(ref, () => inputRef.current!)
+
     const countUp = () => {
-        if (ref.current) {
-            if (!ref.current.value) ref.current.value = "0"
-            ref.current.value = (Number.parseInt(ref.current.value) + (step as number)).toString()
+        if (inputRef.current) {
+            if (!inputRef.current.value) inputRef.current.value = "0"
+            inputRef.current.value = (Number.parseInt(inputRef.current.value) + (step as number)).toString()
         }
     }
 
     const countDown = () => {
-        if (ref.current) {
-            if (!ref.current.value) ref.current.value = "0"
-            ref.current.value = (Number.parseInt(ref.current.value) - (step as number)).toString()
+        if (inputRef.current) {
+            if (!inputRef.current.value) inputRef.current.value = "0"
+            inputRef.current.value = (Number.parseInt(inputRef.current.value) - (step as number)).toString()
         }
     }
 
@@ -42,8 +44,8 @@ export const NumberInput: React.ForwardRefExoticComponent<NumberInputProps> = Re
         </ButtonGroup>}
         leftType={"action"}
         type={"number"}
-        ref={ref}
+        ref={inputRef}
         {...rest}
     />
 
-})
+}

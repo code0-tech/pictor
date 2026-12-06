@@ -1,4 +1,4 @@
-import React, {RefObject} from "react";
+import React from "react";
 import {Input, InputProps} from "./Input";
 
 
@@ -6,11 +6,10 @@ interface SwitchInputProps extends Omit<InputProps<boolean | null>, "wrapperComp
 
 }
 
-export const SwitchInput: React.ForwardRefExoticComponent<SwitchInputProps> = React.forwardRef((props, ref: RefObject<HTMLInputElement>) => {
-
-    ref = ref || React.useRef(null)
+export const SwitchInput: React.FC<SwitchInputProps> = (props) => {
 
     const {
+        ref,
         value,
         initialValue,
         ...rest
@@ -30,4 +29,4 @@ export const SwitchInput: React.ForwardRefExoticComponent<SwitchInputProps> = Re
         {...rest}
     />
 
-})
+}

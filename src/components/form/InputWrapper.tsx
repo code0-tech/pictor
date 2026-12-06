@@ -15,7 +15,7 @@ export interface InputWrapperProps<T = any> extends Omit<Component<HTMLElement>,
     description?: React.ReactNode
 }
 
-export const InputWrapper: React.ForwardRefExoticComponent<InputWrapperProps> = React.forwardRef((props, ref) => {
+export const InputWrapper: React.FC<InputWrapperProps> = (props) => {
 
     const {
         children,
@@ -61,4 +61,4 @@ export const InputWrapper: React.ForwardRefExoticComponent<InputWrapperProps> = 
         )}
 
     </>
-})
+}

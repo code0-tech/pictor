@@ -1,4 +1,4 @@
-import React, {LegacyRef, useRef} from "react"
+import React, {useRef} from "react"
 
 import {Component, mergeComponentProps} from "../../utils"
 import {ValidationProps} from "./useForm"
@@ -26,117 +26,114 @@ const normalizeTextValue = (rawValue: any): string => {
     return typeof normalized === "string" ? normalized : String(normalized)
 }
 
-const InputComponent = React.forwardRef<InputElement, InputProps<any>>(
-    (props, ref) => {
-        const {
-            wrapperComponent = {},
-            title,
-            description,
-            disabled = false,
-            left,
-            right,
-            leftType = "icon",
-            rightType = "action",
-            formValidation = {valid: true, notValidMessage: null},
-            initialValue,
-            ...rest
-        } = props
+export const Input: React.FC<InputProps<any>> = (props) => {
+    const {
+        ref,
+        wrapperComponent = {},
+        title,
+        description,
+        disabled = false,
+        left,
+        right,
+        leftType = "icon",
+        rightType = "action",
+        formValidation = {valid: true, notValidMessage: null},
+        initialValue,
+        ...rest
+    } = props
 
-        const {
-            onChange: userOnChange,
-            onInput: userOnInput,
-            ...inputProps
-        } = rest
+    const {
+        onChange: userOnChange,
+        onInput: userOnInput,
+        ...inputProps
+    } = rest
 
-        const generatedId = React.useId()
-        const inputId = (inputProps.id as string | undefined) ?? generatedId
-        const ariaLabelFallback = !title
-            ? ((inputProps["aria-label"] as string | undefined) ?? (inputProps.placeholder as string | undefined))
-            : undefined
-        const accessibilityProps = {
-            id: inputId,
-            ...(ariaLabelFallback ? {"aria-label": ariaLabelFallback} : {}),
-        }
+    const generatedId = React.useId()
+    const inputId = (inputProps.id as string | undefined) ?? generatedId
+    const ariaLabelFallback = !title
+        ? ((inputProps["aria-label"] as string | undefined) ?? (inputProps.placeholder as string | undefined))
+        : undefined
+    const accessibilityProps = {
+        id: inputId,
+        ...(ariaLabelFallback ? {"aria-label": ariaLabelFallback} : {}),
+    }
 
-        const inputRef = useRef<HTMLInputElement>(null)
-        const lastValidationValueRef = useRef<any>(null)
+    const inputRef = useRef<HTMLInputElement>(null)
+    const lastValidationValueRef = useRef<any>(null)
 
-        React.useImperativeHandle(ref, () => inputRef.current as InputElement)
+    React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
 
-        const syncValidationValue = React.useCallback(
-            (currentValue: any) => {
-                if (!formValidation?.setValue) return
-                const validationValue = inputProps.type !== "checkbox" ? normalizeTextValue(currentValue) : currentValue
-                if (Object.is(lastValidationValueRef.current, validationValue)) return
-                lastValidationValueRef.current = validationValue
-                formValidation.setValue(validationValue)
-            },
-            [formValidation?.setValue, inputProps.type],
-        )
+    const syncValidationValue = React.useCallback(
+        (currentValue: any) => {
+            if (!formValidation?.setValue) return
+            const validationValue = inputProps.type !== "checkbox" ? normalizeTextValue(currentValue) : currentValue
+            if (Object.is(lastValidationValueRef.current, validationValue)) return
+            lastValidationValueRef.current = validationValue
+            formValidation.setValue(validationValue)
+        },
+        [formValidation?.setValue, inputProps.type],
+    )
 
-        const handleValueChange = React.useCallback(
-            (event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-                const target = event.currentTarget
-                const nextValue = inputProps.type === "checkbox" && "checked" in target
-                    ? (target as HTMLInputElement).checked
-                    : target.value
-                syncValidationValue(nextValue)
-            },
-            [inputProps.type, syncValidationValue],
-        )
+    const handleValueChange = React.useCallback(
+        (event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+            const target = event.currentTarget
+            const nextValue = inputProps.type === "checkbox" && "checked" in target
+                ? (target as HTMLInputElement).checked
+                : target.value
+            syncValidationValue(nextValue)
+        },
+        [inputProps.type, syncValidationValue],
+    )
 
-        const controlProps = mergeComponentProps("input-wrapper__control input__control", inputProps)
+    const controlProps = mergeComponentProps("input-wrapper__control input__control", inputProps)
 
-        const control = inputProps.type === "textarea" ? (
-            <textarea
-                ref={inputRef as LegacyRef<HTMLTextAreaElement>}
-                {...controlProps}
-                {...accessibilityProps}
-                onInput={(event) => {
-                    handleValueChange(event)
-                    userOnInput?.(event as any)
-                }}
-                onChange={(event) => {
-                    handleValueChange(event)
-                    userOnChange?.(event as any)
-                }}
-                spellCheck={false}
-                disabled={disabled}
-            />
-        ) : (
-            <input
-                ref={inputRef as LegacyRef<HTMLInputElement>}
-                {...controlProps}
-                {...accessibilityProps}
-                onInput={(event) => {
-                    handleValueChange(event)
-                    userOnInput?.(event as any)
-                }}
-                onChange={(event) => {
-                    handleValueChange(event)
-                    userOnChange?.(event as any)
-                }}
-                spellCheck={false}
-                disabled={disabled}
-            />
-        )
+    const control = inputProps.type === "textarea" ? (
+        <textarea
+            ref={inputRef as unknown as React.Ref<HTMLTextAreaElement>}
+            {...controlProps}
+            {...accessibilityProps}
+            onInput={(event) => {
+                handleValueChange(event)
+                userOnInput?.(event as any)
+            }}
+            onChange={(event) => {
+                handleValueChange(event)
+                userOnChange?.(event as any)
+            }}
+            spellCheck={false}
+            disabled={disabled}
+        />
+    ) : (
+        <input
+            ref={inputRef}
+            {...controlProps}
+            {...accessibilityProps}
+            onInput={(event) => {
+                handleValueChange(event)
+                userOnInput?.(event as any)
+            }}
+            onChange={(event) => {
+                handleValueChange(event)
+                userOnChange?.(event as any)
+            }}
+            spellCheck={false}
+            disabled={disabled}
+        />
+    )
 
-        return (
-            <InputWrapper
-                type={inputProps.type}
-                title={title}
-                description={description}
-                left={left}
-                right={right}
-                leftType={leftType}
-                rightType={rightType}
-                formValidation={formValidation}
-                {...wrapperComponent}
-            >
-                {control}
-            </InputWrapper>
-        )
-    },
-)
-
-export const Input: React.FC<InputProps<any>> = InputComponent as React.FC<InputProps<any>>
+    return (
+        <InputWrapper
+            type={inputProps.type}
+            title={title}
+            description={description}
+            left={left}
+            right={right}
+            leftType={leftType}
+            rightType={rightType}
+            formValidation={formValidation}
+            {...wrapperComponent}
+        >
+            {control}
+        </InputWrapper>
+    )
+}

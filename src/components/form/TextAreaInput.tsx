@@ -1,4 +1,4 @@
-import React, {RefObject} from "react";
+import React from "react";
 import {Input, InputProps} from "./Input";
 import {IconX} from "@tabler/icons-react";
 import {Button} from "../button/Button";
@@ -11,18 +11,20 @@ export interface TextAreaInputProps extends Omit<InputProps<string | null>, "wra
     onClear?: (event: React.MouseEvent<HTMLButtonElement>) => void
 }
 
-export const TextAreaInput: React.ForwardRefExoticComponent<TextAreaInputProps> = React.forwardRef((props, ref: RefObject<HTMLElement>) => {
-
-    ref = ref || React.useRef<HTMLElement>(null)
+export const TextAreaInput: React.FC<TextAreaInputProps> = (props) => {
 
     const {
+        ref,
         clearable = false,
         right,
         ...rest
     } = props
 
+    const inputRef = React.useRef<HTMLInputElement>(null)
+    React.useImperativeHandle(ref, () => inputRef.current!)
+
     const toClearable = (event: React.MouseEvent<HTMLButtonElement>) => {
-        clearInputElement(ref.current)
+        clearInputElement(inputRef.current)
         if (props.onClear) props.onClear(event)
     }
 
@@ -35,8 +37,8 @@ export const TextAreaInput: React.ForwardRefExoticComponent<TextAreaInputProps> 
     return <Input
         right={rightActions.length > 0 ? rightActions : undefined}
         type={"textarea"}
-        ref={ref as RefObject<HTMLInputElement>}
+        ref={inputRef}
         {...rest}
     />
 
-})
+}

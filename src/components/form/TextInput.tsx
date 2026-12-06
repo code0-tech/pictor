@@ -1,4 +1,4 @@
-import React, {ReactElement, RefObject} from "react";
+import React, {ReactElement} from "react";
 import {Input, InputProps} from "./Input";
 import {IconX} from "@tabler/icons-react";
 import {Button, ButtonProps} from "../button/Button";
@@ -12,18 +12,20 @@ export interface TextInputProps extends Omit<InputProps<string | null>, "type"> 
     onClear?: (event: React.MouseEvent<HTMLButtonElement>) => void
 }
 
-export const TextInput: React.ForwardRefExoticComponent<TextInputProps> = React.forwardRef((props, ref: RefObject<HTMLElement>) => {
-
-    ref = ref || React.useRef<HTMLElement>(null)
+export const TextInput: React.FC<TextInputProps> = (props) => {
 
     const {
+        ref,
         clearable = false,
         right,
         ...rest
     } = props
 
+    const inputRef = React.useRef<HTMLInputElement>(null)
+    React.useImperativeHandle(ref, () => inputRef.current!)
+
     const toClearable = (event: React.MouseEvent<HTMLButtonElement>) => {
-        clearInputElement(ref.current)
+        clearInputElement(inputRef.current)
         if (props.onClear) props.onClear(event)
     }
 
@@ -38,8 +40,8 @@ export const TextInput: React.ForwardRefExoticComponent<TextInputProps> = React.
             {rightActions}
         </ButtonGroup> : undefined}
         type={"text"}
-        ref={ref as RefObject<HTMLInputElement>}
+        ref={inputRef}
         {...rest}
     />
 
-})
+}

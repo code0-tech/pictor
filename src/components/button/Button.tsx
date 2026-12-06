@@ -15,9 +15,10 @@ export interface ButtonProps extends Component<HTMLButtonElement> {
     paddingSize?: Sizes
 }
 
-export const Button: React.FC<ButtonProps> = React.forwardRef((props, ref) => {
+export const Button: React.FC<ButtonProps> = (props) => {
 
     const {
+        ref,
         children,
         variant = "normal",
         color = "secondary",
@@ -38,4 +39,4 @@ export const Button: React.FC<ButtonProps> = React.forwardRef((props, ref) => {
         aria-disabled={disabled ? "true" : "false"}>
         {children}
     </button>
-})
+}

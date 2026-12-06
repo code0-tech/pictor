@@ -46,16 +46,16 @@ export const DataTableMaxPaginationValue: React.FC = () => {
     return <>{pageCount}</>
 }
 
-export interface DataTablePaginationTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface DataTablePaginationTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, React.RefAttributes<HTMLButtonElement> {
     //merge behaviour onto the single child element instead of rendering a <button/>
     asChild?: boolean
 }
 
-const PaginationTrigger = React.forwardRef<HTMLButtonElement, DataTablePaginationTriggerProps & {
+const PaginationTrigger: React.FC<DataTablePaginationTriggerProps & {
     direction: "forward" | "backward"
-}>((props, ref) => {
+}> = (props) => {
     const {page, pageCount, setPage} = useDataTablePagination()
-    const {direction, asChild, onClick, disabled, children, ...rest} = props
+    const {ref, direction, asChild, onClick, disabled, children, ...rest} = props
 
     const atBoundary = direction === "forward" ? page >= pageCount - 1 : page <= 0
     const isDisabled = disabled ?? atBoundary
@@ -91,12 +91,10 @@ const PaginationTrigger = React.forwardRef<HTMLButtonElement, DataTablePaginatio
         }}>
         {children}
     </button>
-})
+}
 
-export const DataTablePaginationForwardTrigger = React.forwardRef<HTMLButtonElement, DataTablePaginationTriggerProps>(
-    (props, ref) => <PaginationTrigger {...props} direction={"forward"} ref={ref}/>
-)
+export const DataTablePaginationForwardTrigger: React.FC<DataTablePaginationTriggerProps> = (props) =>
+    <PaginationTrigger {...props} direction={"forward"}/>
 
-export const DataTablePaginationBackwardsTrigger = React.forwardRef<HTMLButtonElement, DataTablePaginationTriggerProps>(
-    (props, ref) => <PaginationTrigger {...props} direction={"backward"} ref={ref}/>
-)
+export const DataTablePaginationBackwardsTrigger: React.FC<DataTablePaginationTriggerProps> = (props) =>
+    <PaginationTrigger {...props} direction={"backward"}/>

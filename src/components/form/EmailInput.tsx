@@ -1,4 +1,4 @@
-import React, {ReactElement, RefObject} from "react";
+import React, {ReactElement} from "react";
 import {Input, InputProps} from "./Input";
 import {IconX} from "@tabler/icons-react";
 import {Button, ButtonProps} from "../button/Button";
@@ -18,18 +18,20 @@ interface EmailInputProps extends Omit<InputProps<string | null>, "wrapperCompon
 
 export const emailValidation = (email: string) => EMAIL_REGEX.test(email)
 
-export const EmailInput: React.ForwardRefExoticComponent<EmailInputProps> = React.forwardRef((props, ref: RefObject<HTMLElement>) => {
-
-    ref = ref || React.useRef<HTMLElement>(null)
+export const EmailInput: React.FC<EmailInputProps> = (props) => {
 
     const {
+        ref,
         clearable = false,
         right,
         ...rest
     } = props
 
+    const inputRef = React.useRef<HTMLInputElement>(null)
+    React.useImperativeHandle(ref, () => inputRef.current!)
+
     const toClearable = () => {
-        clearInputElement(ref.current)
+        clearInputElement(inputRef.current)
     }
 
     const rightAction: ReactElement<ButtonProps>[] = [right as ReactElement<ButtonProps>]
@@ -43,8 +45,8 @@ export const EmailInput: React.ForwardRefExoticComponent<EmailInputProps> = Reac
             {rightActions}
         </ButtonGroup> : undefined}
         type={"email"}
-        ref={ref as RefObject<HTMLInputElement>}
+        ref={inputRef}
         {...rest}
     />
 
-})
+}

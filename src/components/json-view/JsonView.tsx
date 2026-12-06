@@ -1,3 +1,5 @@
+"use client"
+
 import React from "react";
 import ReactJsonView, {JsonViewProps as ReactJsonViewProps} from "@uiw/react-json-view";
 import {IconCheck, IconChevronRight, IconCopy} from "@tabler/icons-react";

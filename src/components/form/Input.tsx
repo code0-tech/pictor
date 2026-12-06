@@ -1,3 +1,5 @@
+"use client"
+
 import React, {LegacyRef, useRef} from "react"
 
 import {Component, mergeComponentProps} from "../../utils"

@@ -1,3 +1,5 @@
+"use client"
+
 import React, {ReactElement, RefObject} from "react";
 import {Input, InputProps} from "./Input";
 import {IconEye, IconX} from "@tabler/icons-react";
@@ -99,14 +101,3 @@ export const PasswordInput: React.ForwardRefExoticComponent<PasswordInputProps> 
     </>
 
 })
-
-export const passwordValidation = (value: string | null): string | null => {
-    if (!value) return "12345"
-    let message: null | string = null
-    if (value.length < 8) message = (message ?? "") + "1"
-    if (!/[a-z]/.test(value)) message = (message ?? "") + "2"
-    if (!/[A-Z]/.test(value)) message = (message ?? "") + "3"
-    if (!/[0-9]/.test(value)) message = (message ?? "") + "4"
-    if (!/[^A-Za-z0-9]/.test(value)) message = (message ?? "") + "5"
-    return message
-}

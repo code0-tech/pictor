@@ -1,5 +1,7 @@
+"use client"
+
 import {ColorPicker, parseColor, type Color, type UseColorPickerContext} from "@ark-ui/react";
-import {ComponentProps, mergeComponentProps} from "../../utils";
+import {ComponentProps, mergeComponentProps, useIsApplePlatform} from "../../utils";
 import React from "react";
 import {InputWrapper, InputWrapperProps} from "./InputWrapper";
 import {Flex} from "../flex/Flex";
@@ -279,7 +281,7 @@ const ColorInputActions: React.FC<{
     useHotkeys("mod+c", copyColor, {enabled: hasValue, enableOnFormTags: true}, [hasValue, notation, api])
     useHotkeys("mod+v", pasteColor, {enableOnFormTags: true})
 
-    const mod = /mac|iphone|ipad|ipod/i.test(navigator.userAgent) ? "⌘" : "Ctrl"
+    const mod = useIsApplePlatform() ? "⌘" : "Ctrl"
 
     return <Flex className={"color-input__actions"} align={"center"}>
         <Button paddingSize={"xxs"} onClick={pasteColor}>

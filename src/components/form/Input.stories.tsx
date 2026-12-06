@@ -14,9 +14,10 @@ import {
     IconX
 } from "@tabler/icons-react";
 import {Text} from "../text/Text";
-import {PasswordInput, passwordValidation} from "./PasswordInput";
+import {PasswordInput} from "./PasswordInput";
 import {TextInput} from "./TextInput";
-import {EmailInput, emailValidation} from "./EmailInput";
+import {EmailInput} from "./EmailInput";
+import {emailValidation, passwordValidation} from "./Input.validation";
 import {NumberInput} from "./NumberInput";
 import {SwitchInput} from "./SwitchInput";
 import {PinInput, PinInputField, PinInputHiddenField} from "./PinInput";

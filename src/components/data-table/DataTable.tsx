@@ -70,28 +70,20 @@ export const DataTable = <T, >(props: DataTableProps<T>) => {
     const childArray: Array<DataTableRowRenderer<T> | React.ReactNode> = Array.isArray(children) ? children : [children]
     const renderRow = childArray.find((child): child is DataTableRowRenderer<T> => typeof child === "function")
     const headerNode = childArray.find((child) => React.isValidElement(child) && child.type === DataTableHeader) as React.ReactNode
-    const footerNodes = childArray.filter((child) => typeof child !== "function" && child !== headerNode) as React.ReactNode[]
+
+    const footerNodes = childArray.filter((child) => typeof child !== "function" && child !== headerNode
+        && child !== null && child !== undefined && typeof child !== "boolean") as React.ReactNode[]
 
     const filteredData = data.filter(item => {
         return Object.entries(filter || {}).every(([key, {operator, value}]) => {
 
             const itemValue = getNestedValue(item, key);
+            const itemValues: unknown[] = Array.isArray(itemValue) ? itemValue : [itemValue]
+            const filterValues: unknown[] = Array.isArray(value) ? value : [value]
+            const isOneOf = filterValues.some(val => itemValues.includes(val))
 
-            if (operator === "isOneOf" && !Array.isArray(value) && !Array.isArray(itemValue)) {
-                return itemValue === value;
-            }
-
-            if (operator === "isOneOf" && !Array.isArray(value) && Array.isArray(itemValue)) {
-                return Array.from(itemValue).includes(value)
-            }
-
-            if (operator === "isOneOf" && Array.isArray(value) && !Array.isArray(itemValue)) {
-                return Array.from(value).some(val => val === itemValue)
-            }
-
-            if (operator === "isOneOf" && Array.isArray(value) && Array.isArray(itemValue)) {
-                return Array.from(value).some(val => Array.from(itemValue).includes(val))
-            }
+            if (operator === "isOneOf") return isOneOf
+            if (operator === "isNotOneOf") return !isOneOf
 
             return false
 
@@ -143,14 +135,18 @@ export const DataTable = <T, >(props: DataTableProps<T>) => {
         </tbody>
     </table>
 
-    if (!pagination) return table
+    const withFooter = <Flex style={{flexDirection: "column", gap: "0.5rem"}}>
+        {table}
+        {footerNodes.map((node, i) => <React.Fragment key={i}>{node}</React.Fragment>)}
+    </Flex>
+
+    // Without footer content the table is returned bare, so the markup of a plain
+    // table stays exactly as before.
+    if (!pagination) return footerNodes.length ? withFooter : table
 
     // DataTable owns the pagination state and provides the context that the controls
     // (e.g. a <DataTablePagination/> placed as a child) read from.
     return <DataTablePaginationContext.Provider value={{page: currentPage, pageCount, setPage}}>
-        <Flex style={{flexDirection: "column", gap: "0.5rem"}}>
-            {table}
-            {footerNodes.map((node, i) => <React.Fragment key={i}>{node}</React.Fragment>)}
-        </Flex>
+        {withFooter}
     </DataTablePaginationContext.Provider>
 }

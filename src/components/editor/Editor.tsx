@@ -377,7 +377,7 @@ export const Editor: React.FC<EditorProps> = (props) => {
                         {diagnostics.filter(d => d.severity == "error").length > 0 ? (
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Badge color={"error"}>
+                                    <Badge color={"red"}>
                                         <IconExclamationCircle size={13}/>
                                         <Text>{diagnostics.filter(d => d.severity == "error").length}</Text>
                                     </Badge>
@@ -395,7 +395,7 @@ export const Editor: React.FC<EditorProps> = (props) => {
                         {diagnostics.filter(d => d.severity == "warning").length > 0 ? (
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Badge color={"warning"}>
+                                    <Badge color={"orange"}>
                                         <IconAlertTriangle size={13}/>
                                         <Text>{diagnostics.filter(d => d.severity == "warning").length}</Text>
                                     </Badge>

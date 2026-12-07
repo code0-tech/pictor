@@ -1,7 +1,18 @@
 "use client"
 
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react"
-import {createEditor, Descendant, Editor, Node as SlateNode, Range, Text, Transforms} from "slate"
+import {
+    createEditor,
+    DecoratedRange,
+    Descendant,
+    Editor,
+    Element as SlateElement,
+    Node as SlateNode,
+    NodeEntry,
+    Range,
+    Text,
+    Transforms
+} from "slate"
 import {Editable, ReactEditor, RenderElementProps, RenderLeafProps, Slate, withReact} from "slate-react"
 import {withHistory} from "slate-history"
 import {ValidationProps} from "./useForm"
@@ -16,6 +27,7 @@ import {
     MenuPortal,
     MenuSub,
     MenuSubContent,
+    MenuSubContentProps,
     MenuSubTrigger,
     MenuTrigger
 } from "../menu/Menu"
@@ -133,7 +145,7 @@ interface EditorInputContextValue {
     openActiveSub: () => boolean
 }
 
-const isTokenElement = (node: any): node is TokenElement => node?.type === "token"
+const isTokenElement = (node: unknown): node is TokenElement => (node as {type?: unknown} | null)?.type === "token"
 
 const lineToChildren = (line: string, rules: EditorTokenRule[]): Descendant[] => {
     const matches: { start: number; end: number; ruleIndex: number; token: string; match: RegExpExecArray }[] = []
@@ -511,7 +523,7 @@ export const EditorInput: React.FC<EditorInputProps> = (props) => {
                         rightType={rightType} leftType={leftType}
                         formValidation={formValidation}
                         {...(wrapperComponent ?? {})}
-                        style={{position: "relative" as const, ...(wrapperComponent as any)?.style}}
+                        style={{position: "relative" as const, ...wrapperComponent?.style}}
                     >
                         {children}
                     </InputWrapper>
@@ -534,8 +546,8 @@ export const EditorInputValue: React.FC<EditorInputValueProps> = (props) => {
         if (menuOpenMode === "focus") openMenu()
     }, [cancelClose, menuOpenMode, openMenu])
 
-    const decorate = useCallback(([node, path]: any) => {
-        const ranges: any[] = []
+    const decorate = useCallback(([node, path]: NodeEntry): DecoratedRange[] => {
+        const ranges: (Range & Omit<CustomText, "text">)[] = []
         if (!Text.isText(node) || !tokenRules.length) return ranges
         const {text} = node
         tokenRules.forEach((rule, ri) => {
@@ -561,7 +573,7 @@ export const EditorInputValue: React.FC<EditorInputValueProps> = (props) => {
         if (l.tokenRuleIndex !== undefined) {
             const rule = tokenRules[l.tokenRuleIndex]
             if (rule) {
-                if (rule.wrap) return <span {...attributes}>{rule.wrap(l.tokenText ?? "", children, l.tokenMatch ?? [] as any)}</span>
+                if (rule.wrap) return <span {...attributes}>{rule.wrap(l.tokenText ?? "", children, l.tokenMatch ?? ([] as unknown as RegExpExecArray))}</span>
                 return <span {...attributes}>
                     <span style={rule.style} className={rule.className}>{children}</span>
                 </span>
@@ -649,7 +661,7 @@ export const EditorInputValue: React.FC<EditorInputValueProps> = (props) => {
             const landed = editor.selection
             if (landed && Range.isCollapsed(landed)) {
                 const parent = SlateNode.parent(editor, landed.anchor.path)
-                if (!Text.isText(parent) && Editor.isVoid(editor, parent as any)) {
+                if (SlateElement.isElement(parent) && Editor.isVoid(editor, parent)) {
                     Transforms.move(editor, {unit: "offset", reverse})
                 }
             }
@@ -683,11 +695,12 @@ export const EditorInputTrigger: React.FC<EditorInputTriggerProps> = (props) => 
     return <MenuTrigger asChild>
         <button
             ref={triggerRef}
-            type="button"
             tabIndex={-1}
             aria-hidden
             onMouseDown={(e) => e.preventDefault()}
             {...mergeComponentProps("editor-input__menu-anchor", props)}
+            // after the spread: the anchor must never become a submit button
+            type="button"
         />
     </MenuTrigger>
 }
@@ -804,16 +817,13 @@ export const EditorInputSubMenu: React.FC<EditorInputSubMenuProps> = ({label, ch
         onActivate: () => enterSub(id),
     }), [id, registerItem, parentId, enterSub])
 
-    const subContentProps = {
-        onOpenAutoFocus: (e: Event) => {
-            e.preventDefault()
-            ReactEditor.focus(editor)
-        },
+    // Radix sets its own onOpenAutoFocus/onCloseAutoFocus on sub content after the
+    // passed props, so focus is pulled back into the editor via onFocusCapture instead
+    const subContentProps: Partial<MenuSubContentProps> = {
         onFocusCapture: () => ReactEditor.focus(editor),
-        onCloseAutoFocus: (e: Event) => e.preventDefault(),
         onFocusOutside: (e: Event) => e.preventDefault(),
         onInteractOutside: (e: Event) => e.preventDefault(),
-    } as any
+    }
 
     return <MenuSub
         open={openSubPath.includes(id)}

@@ -11,8 +11,10 @@ import "./Input.style.scss"
 import {IconCheck, IconMinus} from "@tabler/icons-react";
 
 export type CheckboxInputProps =
-    Omit<InputProps<CheckedState>, "wrapperComponent" | "type" | "left" | "right" | "leftType" | "rightType">
+    Omit<InputProps<CheckedState>, "wrapperComponent" | "type" | "left" | "right" | "leftType" | "rightType" | "ref">
     & Omit<CheckboxProps, 'defaultChecked' | 'value' | 'defaultValue'>
+    // the rendered Radix checkbox is a <button>
+    & React.RefAttributes<HTMLButtonElement>
 
 export const CheckboxInput: React.FC<CheckboxInputProps> = (props) => {
 
@@ -24,6 +26,10 @@ export const CheckboxInput: React.FC<CheckboxInputProps> = (props) => {
             notValidMessage: null,
             setValue: (value: CheckedState) => undefined,
         },
+        // form values are kept in local state; Radix' own `value` is the submit value
+        value: _value,
+        initialValue: _initialValue,
+        defaultValue: _defaultValue,
         ...rest
     } = props
 
@@ -48,7 +54,7 @@ export const CheckboxInput: React.FC<CheckboxInputProps> = (props) => {
                 </CheckboxIndicator>
             </Checkbox>
 
-            <div className={`input__right input__right--action}`}>
+            <div className={"input__right input__right--action"}>
                 {props.label}
             </div>
         </div>

@@ -37,15 +37,17 @@ export interface DataTableProps<T> extends Omit<Component<HTMLTableElement>, 'da
     children?: DataTableRowRenderer<T> | React.ReactNode | Array<DataTableRowRenderer<T> | React.ReactNode>
 }
 
-const getNestedValue = (obj: any, path: string): any => {
-    return path.split('.').reduce((acc, part) => {
+type Indexable = Record<string, unknown> | null | undefined
+
+const getNestedValue = (obj: unknown, path: string): unknown => {
+    return path.split('.').reduce<unknown>((acc, part) => {
         if (acc === null || acc === undefined) return undefined;
 
         if (Array.isArray(acc)) {
-            return acc.map(item => item?.[part]).filter(val => val !== undefined);
+            return acc.map(item => (item as Indexable)?.[part]).filter(val => val !== undefined);
         }
 
-        return acc[part];
+        return (acc as Indexable)?.[part];
     }, obj);
 };
 
@@ -105,8 +107,9 @@ export const DataTable = <T, >(props: DataTableProps<T>) => {
 
         return [...filteredData].sort((a, b) => {
             for (const [key, direction] of Object.entries(sort)) {
-                const aValue = getNestedValue(a, key);
-                const bValue = getNestedValue(b, key);
+                // compared with < and > as before, so mixed types follow JavaScript's rules
+                const aValue = getNestedValue(a, key) as string | number;
+                const bValue = getNestedValue(b, key) as string | number;
 
                 if (aValue < bValue) return direction === 'asc' ? -1 : 1;
                 if (aValue > bValue) return direction === 'asc' ? 1 : -1;
@@ -128,7 +131,6 @@ export const DataTable = <T, >(props: DataTableProps<T>) => {
         ? sortedData.slice(currentPage * pageSize, currentPage * pageSize + pageSize)
         : typeof limit === "number" ? sortedData.slice(0, limit) : sortedData
 
-    // @ts-ignore
     const table = <table {...mergeComponentProps("data-table", rest)}>
         {headerNode}
         <tbody>

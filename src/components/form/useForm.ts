@@ -128,7 +128,6 @@ class Validation<Values> implements IValidation<Values> {
         }
 
         const props: ValidationProps<Values[Key]> = {
-            // @ts-ignore – z.B. wenn dein Input `defaultValue` kennt
             defaultValue: currentValue ?? undefined,
             initialValue: currentValue ?? undefined,
             formValidation: {

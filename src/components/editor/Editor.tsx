@@ -6,12 +6,14 @@ import {Component, hashToColor, mergeComponentProps, useIsApplePlatform} from ".
 import {ValidationProps} from "../form"
 import CodeMirror, {
     Decoration,
+    DecorationSet,
     EditorView,
     Extension,
     keymap,
     Prec,
     RangeSetBuilder,
     ViewPlugin,
+    ViewUpdate,
     WidgetType
 } from "@uiw/react-codemirror"
 import {json, jsonParseLinter} from "@codemirror/lang-json"
@@ -103,7 +105,7 @@ class ReactAnchorWidget extends WidgetType {
 
 
 // Helper function to check if value is a ReactNode
-const isReactNode = (value: any): value is React.ReactNode => {
+const isReactNode = (value: unknown): value is React.ReactNode => {
     return isValidElement(value) || typeof value === 'string' || typeof value === 'number' || Array.isArray(value);
 }
 
@@ -189,7 +191,7 @@ export const Editor: React.FC<EditorProps> = (props) => {
                 return result as CompletionResult | null
             }
 
-            internExtensions.push(autocompletion({...(customSuggestionComponent ? {override: [suggestionWrapper]} : {override: [suggestions as any]})}))
+            internExtensions.push(autocompletion({...(customSuggestionComponent ? {override: [suggestionWrapper]} : {override: [(context: CompletionContext) => suggestions(context) as CompletionResult | null]})}))
             internExtensions.push(Prec.highest(keymap.of([{key: "Tab", run: acceptCompletion}])))
 
             // Add ArrowUp/ArrowDown handlers for custom suggestion component
@@ -233,19 +235,19 @@ export const Editor: React.FC<EditorProps> = (props) => {
         }
 
         const badgePlugin = ViewPlugin.fromClass(class {
-            decorations: any
+            decorations: DecorationSet
 
-            constructor(view: any) {
+            constructor(view: EditorView) {
                 this.decorations = this.build(view)
             }
 
-            update(update: any) {
+            update(update: ViewUpdate) {
                 if (update.docChanged || update.viewportChanged) {
                     this.decorations = this.build(update.view)
                 }
             }
 
-            build(view: any) {
+            build(view: EditorView) {
                 const builder = new RangeSetBuilder<Decoration>()
                 const renderKeys = Object.keys(tokenHighlights || {})
 
@@ -293,7 +295,7 @@ export const Editor: React.FC<EditorProps> = (props) => {
     }, [ref])
 
 
-    const handleUpdate = React.useCallback((viewUpdate: any) => {
+    const handleUpdate = React.useCallback((viewUpdate: ViewUpdate) => {
         if (viewUpdate.docChanged || viewUpdate.viewportChanged || viewUpdate.selectionSet) {
 
             if (viewUpdate.view) {
@@ -329,10 +331,10 @@ export const Editor: React.FC<EditorProps> = (props) => {
             }
 
 
-            const foundNodes = containerRef.current?.querySelectorAll('.cm-react-anchor')
+            const foundNodes = containerRef.current?.querySelectorAll<HTMLElement>('.cm-react-anchor')
             const newAnchors = new Map()
 
-            foundNodes?.forEach((node: any) => {
+            foundNodes?.forEach((node) => {
                 newAnchors.set(node, {
                     type: node.dataset.type,
                     value: node.dataset.value

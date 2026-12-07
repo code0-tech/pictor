@@ -2,7 +2,7 @@
 export const setElementKey = (
     element: HTMLElement,
     key: string,
-    value: any,
+    value: unknown,
     event: string,
 ) => {
     const valueSetter = Object.getOwnPropertyDescriptor(element, key)?.set // Try direct setter

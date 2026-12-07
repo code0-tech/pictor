@@ -23,7 +23,7 @@ export interface InputProps<T> extends Code0Input, ValidationProps<T> {
 
 export type InputElement = HTMLInputElement | HTMLDivElement
 
-const normalizeTextValue = (rawValue: any): string => {
+const normalizeTextValue = (rawValue: unknown): string => {
     const normalized = rawValue ?? ""
     return typeof normalized === "string" ? normalized : String(normalized)
 }
@@ -61,12 +61,12 @@ const InputComponent = React.forwardRef<InputElement, InputProps<any>>(
         }
 
         const inputRef = useRef<HTMLInputElement>(null)
-        const lastValidationValueRef = useRef<any>(null)
+        const lastValidationValueRef = useRef<unknown>(null)
 
         React.useImperativeHandle(ref, () => inputRef.current as InputElement)
 
         const syncValidationValue = React.useCallback(
-            (currentValue: any) => {
+            (currentValue: unknown) => {
                 if (!formValidation?.setValue) return
                 const validationValue = inputProps.type !== "checkbox" ? normalizeTextValue(currentValue) : currentValue
                 if (Object.is(lastValidationValueRef.current, validationValue)) return
@@ -92,15 +92,16 @@ const InputComponent = React.forwardRef<InputElement, InputProps<any>>(
         const control = inputProps.type === "textarea" ? (
             <textarea
                 ref={inputRef as LegacyRef<HTMLTextAreaElement>}
-                {...controlProps}
+                // the textarea variant shares the input-typed props and handlers of InputProps
+                {...controlProps as unknown as React.TextareaHTMLAttributes<HTMLTextAreaElement>}
                 {...accessibilityProps}
                 onInput={(event) => {
                     handleValueChange(event)
-                    userOnInput?.(event as any)
+                    userOnInput?.(event as unknown as Parameters<NonNullable<typeof userOnInput>>[0])
                 }}
                 onChange={(event) => {
                     handleValueChange(event)
-                    userOnChange?.(event as any)
+                    userOnChange?.(event as unknown as Parameters<NonNullable<typeof userOnChange>>[0])
                 }}
                 spellCheck={false}
                 disabled={disabled}
@@ -112,11 +113,11 @@ const InputComponent = React.forwardRef<InputElement, InputProps<any>>(
                 {...accessibilityProps}
                 onInput={(event) => {
                     handleValueChange(event)
-                    userOnInput?.(event as any)
+                    userOnInput?.(event)
                 }}
                 onChange={(event) => {
                     handleValueChange(event)
-                    userOnChange?.(event as any)
+                    userOnChange?.(event)
                 }}
                 spellCheck={false}
                 disabled={disabled}

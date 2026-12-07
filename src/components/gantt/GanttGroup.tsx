@@ -78,7 +78,7 @@ export const GanttGroup: React.FC<GanttGroupProps> = (props) => {
             const item = items[i]
             if (item.start < minStart) minStart = item.start
             if (item.end > maxEnd) maxEnd = item.end
-            if ((item as any).type !== "group") {
+            if (item.type !== "group") {
                 sumDuration += item.end - item.start
                 nonGroupCount++
             }
@@ -332,7 +332,7 @@ export const GanttGroup: React.FC<GanttGroupProps> = (props) => {
                     {row.map((item, itemIndex) => {
                         return item.type === "group" && activeGroup === item.id && <GanttGroup children={children}
                                                                                                id={`group-target-${itemIndex}`}
-                                                                                               start={(Math.min(...item.data.items.map((item: any) => item.start))) - ((((Math.min(...item.data.items.map((item: any) => item.start))) / (item.data.firstGroupStep * item.data.step)) * (item.data.groupStep * item.data.step)))}
+                                                                                               start={(Math.min(...item.data.items.map((item: GanttItem) => item.start))) - ((((Math.min(...item.data.items.map((item: GanttItem) => item.start))) / (item.data.firstGroupStep * item.data.step)) * (item.data.groupStep * item.data.step)))}
                                                                                                step={item.data.groupStep * item.data.step}
                                                                                                stepWidth={stepWidth}
                                                                                                rowHeight={rowHeight}

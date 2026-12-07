@@ -63,7 +63,7 @@ const TOKEN_CLOSE = "⟧"
 const tokenPattern = new RegExp(`${TOKEN_OPEN}([^${TOKEN_CLOSE}]+)${TOKEN_CLOSE}`, "g")
 const tokenOrTextPattern = new RegExp(`(${TOKEN_OPEN}[^${TOKEN_CLOSE}]+${TOKEN_CLOSE})|([^${TOKEN_OPEN}${TOKEN_CLOSE}]+)`, "g")
 
-const encodeToken = (value: any) => `${TOKEN_OPEN}${String(value)}${TOKEN_CLOSE}`
+const encodeToken = (value: unknown) => `${TOKEN_OPEN}${String(value)}${TOKEN_CLOSE}`
 const decodeToken = (token: string) => token.slice(TOKEN_OPEN.length, -TOKEN_CLOSE.length)
 
 const tagsToText = (tags: TagValue[]) => tags.map(tag => encodeToken(tag.value)).join("")

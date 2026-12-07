@@ -13,7 +13,6 @@ export const DataTableHeader: React.FC<DataTableHeaderProps> = (props) => {
 
     const {children, ...rest} = props
 
-    // @ts-ignore
     return <thead {...mergeComponentProps("data-table__header", rest)}>
         <tr className={"data-table__header-row"}>
             {children}
@@ -30,7 +29,6 @@ export const DataTableHeaderColumn: React.FC<DataTableHeaderColumnProps> = (prop
 
     const {children, ...rest} = props
 
-    // @ts-ignore
     return <th {...mergeComponentProps("data-table__header-column", rest)}>
         {children}
     </th>

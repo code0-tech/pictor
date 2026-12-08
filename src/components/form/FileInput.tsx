@@ -34,9 +34,8 @@ export const FileInput: React.FC<FileInputProps> = (props) => {
 
     return <ArkUi.FileUploadRoot {...mergeComponentProps("file-input", {
         ...rest, onFileChange: (value: ArkUi.FileUploadFileChangeDetails) => {
-            console.log(value)
             formValidation?.setValue?.(value)
-            setTimeout(() => rest.onFileChange?.(value), 1000)
+            rest.onFileChange?.(value)
         }
     }) as FileInputProps}>
         {title && <InputLabel>{title}</InputLabel>}

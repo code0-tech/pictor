@@ -1,3 +1,5 @@
+"use client"
+
 import React from "react";
 import "./Badge.style.scss"
 import {Color, Component, mergeComponentProps} from "../../utils";
@@ -20,18 +22,21 @@ export const Badge: React.FC<BadgeType> = (props) => {
 
     const {color = "primary", border = false, children, ...args} = props
 
+    // Color parsing needs the DOM, so it runs after mount to keep server and client markup identical.
+    const [colorStyle, setColorStyle] = React.useState<React.CSSProperties>()
+    React.useEffect(() => setColorStyle({
+        "--badge-color-background": mixColorRgb(color, 9),
+        "--badge-color-border": withAlpha(color, 0.1),
+        "--badge-color": withAlpha(color, 0.75),
+    } as React.CSSProperties), [color])
+
     return (
         <span
             {...mergeComponentProps(
                 `badge badge--${color} ${!border ? "badge--border" : ""}`,
                 {
                     ...args,
-                    style: {
-                        ...args.style,
-                        "--badge-color-background": mixColorRgb(color, 9),
-                        "--badge-color-border": withAlpha(color, 0.1),
-                        "--badge-color": withAlpha(color, 0.75),
-                    },
+                    style: {...args.style, ...colorStyle},
                 }
             )}
         >

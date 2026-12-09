@@ -6,6 +6,7 @@ import {StreamLanguage, syntaxTree} from "@codemirror/language"
 import {EditorState} from "@uiw/react-codemirror"
 import {Badge} from "../badge/Badge"
 import {CompletionContext} from "@codemirror/autocomplete"
+import type {SyntaxNode} from "@lezer/common"
 import {DataTableFilterSuggestionMenu} from "./DataTableFilterSuggestionMenu"
 import {MenuItem} from "../menu/Menu"
 import {DataTableFilterOperator, DataTableFilterProps} from "./DataTable";
@@ -103,8 +104,8 @@ export const DataTableFilterInput: React.FC<DataTableFilterInputProps> = ({filte
         const cursorLeftNode = syntaxTreeRoot.resolveInner(context.pos, -1)
         const cursorRightNode = syntaxTreeRoot.resolveInner(context.pos, 1)
         const {propertyNode, operatorNode} = (() => {
-            const foundNodes = {propertyNode: null as any, operatorNode: null as any}
-            for (let currentNode: any = cursorLeftNode; currentNode; currentNode = currentNode.prevSibling) {
+            const foundNodes: {propertyNode: SyntaxNode | null, operatorNode: SyntaxNode | null} = {propertyNode: null, operatorNode: null}
+            for (let currentNode: SyntaxNode | null = cursorLeftNode; currentNode; currentNode = currentNode.prevSibling) {
                 if (currentNode.name === "propertyName" && !foundNodes.propertyNode) foundNodes.propertyNode = currentNode
                 if (currentNode.name === "operator" && !foundNodes.operatorNode) foundNodes.operatorNode = currentNode
             }

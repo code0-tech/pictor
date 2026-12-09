@@ -9,7 +9,6 @@ export const DataTableColumn: React.FC<DataTableColumnProps> = (props) => {
 
     const {children, ...rest} = props
 
-    // @ts-ignore
     return <td {...mergeComponentProps("", rest)}>
         {children}
     </td>

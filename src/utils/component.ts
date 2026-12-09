@@ -56,7 +56,7 @@ export interface ComponentProps {
 
 export type Component<T> = ComponentProps & HTMLProps<T>
 
-const createStyle = (styles: Component<any>): CSSProperties => ({
+const createStyle = (styles: ComponentProps): CSSProperties => ({
     ...(styles.m ? {margin: `${styles.m}rem`} : {}),
     ...(styles.my ? {marginTop: `${styles.my}rem`, marginBottom: `${styles.my}rem`} : {}),
     ...(styles.mx ? {marginLeft: `${styles.mx}rem`, marginRight: `${styles.mx}rem`} : {}),
@@ -96,14 +96,30 @@ const createStyle = (styles: Component<any>): CSSProperties => ({
 
 })
 
-export const mergeComponentProps = (cn: string, rest: object) => {
+/**
+ * Custom properties (`--name`) for an inline style. React passes them through to the
+ * DOM, but CSSProperties does not list them, so they are typed here once.
+ */
+export const cssVariables = (variables: Record<`--${string}`, string | number | undefined>): CSSProperties =>
+    variables as CSSProperties
 
-    const style = createStyle(rest)
+/**
+ * The props left after mergeComponentProps: the style shorthands (m, bg, align, ...)
+ * are turned into `style` and removed, everything else is passed through.
+ */
+export type MergedComponentProps<P> = Omit<P, keyof ComponentProps | "className" | "style"> & {
+    className: string
+    style?: CSSProperties
+}
+
+export const mergeComponentProps = <P extends object>(cn: string, rest: P): MergedComponentProps<P> => {
+
+    const style = createStyle(rest as ComponentProps)
     const keys = new Set<string>(["m", "my", "mx", "mt", "mb", "ml", "mr", "p", "py", "px", "pt", "pb", "pl", "pr", "bg", "c", "opacity", "ff", "fz", "fw", "lts", "ta", "lh", "fs", "tt", "td", "w", "miw", "maw", "h", "mih", "mah", "bgsz", "bgp", "bgr", "bga", "pos", "top", "left", "bottom", "right", "inset", "display", "flex", "align", "justify", "tf"])
-    const newProps = Object.fromEntries(Object.entries(rest).filter(([key]) => !keys.has(key))) as ComponentProps
+    const newProps = Object.fromEntries(Object.entries(rest).filter(([key]) => !keys.has(key)))
 
     return mergeProps(newProps, {
         className: cn,
         ...(Object.keys(style).length !== 0 ? {style: style} : {})
-    })
+    }) as MergedComponentProps<P>
 }

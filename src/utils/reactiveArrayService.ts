@@ -76,17 +76,16 @@ export function useReactiveArrayService<
         const store: ReactiveArrayStore<View<R>> = {getState, setState}
 
         const handler = {construct: () => handler}
-        const isConstructor = (x: any) => {
+        // a Proxy with a construct trap only constructs if its target is a class/constructor
+        const isConstructor = (x: typeof Ctor): x is ArrayServiceCtor<View<R>, R, S> => {
             try {
-                return !!new (new Proxy(x, handler))()
+                return !!new (new Proxy(x, handler) as new () => unknown)()
             } catch {
                 return false
             }
         }
 
-        return isConstructor(Ctor)
-            ? new (Ctor as ArrayServiceCtor<View<R>, R, S>)(store)
-            : (Ctor as (store: ReactiveArrayStore<View<R>>) => S)(store)
+        return isConstructor(Ctor) ? new Ctor(store) : Ctor(store)
     }, [Ctor, getState])
 
     const createView = React.useCallback((payload: R): View<R> => {

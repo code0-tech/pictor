@@ -1,6 +1,6 @@
 "use client"
 
-import {mergeComponentProps} from "../../utils";
+import {cssVariables, mergeComponentProps} from "../../utils";
 import {
     ProgressCircle as ArkProgressCircle,
     ProgressCircleRange,
@@ -37,9 +37,11 @@ export const ProgressCircle: React.FC<ProgressCircleProps> = (props) => {
         ...rest,
         style: {
             ...rest.style,
-            ['--size' as any]: toLength(size),
-            ['--thickness' as any]: thickness !== undefined ? toLength(thickness) : 'calc(var(--size) / 8)',
-            ['--color' as any]: color
+            ...cssVariables({
+                '--size': toLength(size),
+                '--thickness': thickness !== undefined ? toLength(thickness) : 'calc(var(--size) / 8)',
+                '--color': color
+            })
         }
     })}>
 
@@ -61,9 +63,9 @@ export const ProgressCircle: React.FC<ProgressCircleProps> = (props) => {
                 </defs>
             </svg>
 
-            <ProgressCircleRange style={{
-                ['--percent' as any]: predictionValue
-            }} className="progress-circle__prediction"/>
+            <ProgressCircleRange style={cssVariables({
+                '--percent': predictionValue ?? undefined
+            })} className="progress-circle__prediction"/>
 
             <ProgressCircleRange className="progress-circle__range"/>
         </ArkProgressCircle>

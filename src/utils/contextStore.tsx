@@ -111,7 +111,7 @@ export const useService = <T,>(ServiceClass: ServiceClass<T>): T => {
 
     const entry = ctx.get(ServiceClass as unknown as Function);
     if (!entry) {
-        const name = (ServiceClass as any)?.name ?? "UnknownServiceClass";
+        const name = ServiceClass.name || "UnknownServiceClass";
         throw new Error(`Service not found for ${name}`);
     }
     return entry[1] as T;
@@ -130,7 +130,7 @@ export const useStore = <T,>(ServiceClass: ServiceClass<T>): any => {
 
     const entry = ctx.get(ServiceClass as unknown as Function);
     if (!entry) {
-        const name = (ServiceClass as any)?.name ?? "UnknownServiceClass";
+        const name = ServiceClass.name || "UnknownServiceClass";
         throw new Error(`Store not found for ${name}`);
     }
     return entry[0];

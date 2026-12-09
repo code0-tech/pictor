@@ -83,7 +83,7 @@ export const JsonView = <T extends object = object>(props: JsonViewProps<T>) => 
             style={{...JSON_VIEW_THEME, ...(merged.style ?? {})}}
         >
                 <ReactJsonView.Arrow
-                    render={({'data-expanded': isExpanded, ...props}: any) => (
+                    render={({'data-expanded': isExpanded, ...props}: React.HTMLAttributes<HTMLSpanElement> & {'data-expanded'?: boolean}) => (
                         <span
                             {...props}
                             className={"json-view__arrow"}
@@ -93,8 +93,8 @@ export const JsonView = <T extends object = object>(props: JsonViewProps<T>) => 
                         </span>
                     )}
                 />
-                <ReactJsonView.Copied
-                    render={({'data-copied': copied, onClick, ...props}: any) => (
+                <ReactJsonView.Copied<"span">
+                    render={({'data-copied': copied, onClick, ...props}: React.HTMLAttributes<HTMLSpanElement> & {'data-copied'?: boolean}) => (
                         <span
                             {...props}
                             onClick={onClick}

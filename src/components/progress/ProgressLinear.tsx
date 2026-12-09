@@ -1,6 +1,6 @@
 "use client"
 
-import {ComponentProps, mergeComponentProps} from "../../utils";
+import {ComponentProps, cssVariables, mergeComponentProps} from "../../utils";
 import * as Radix from "@radix-ui/react-progress"
 import React, {CSSProperties} from "react";
 import "./Progress.style.scss"
@@ -29,9 +29,11 @@ export const ProgressLinear: React.FC<ProgressLinearProps> = (props) => {
         ...rest,
         style: {
             ...rest.style,
-            ['--progress' as any]: progress,
-            ['--progressPrediction' as any]: progressPrediction,
-            ['--color' as any]: color,
+            ...cssVariables({
+                '--progress': progress,
+                '--progressPrediction': progressPrediction,
+                '--color': color,
+            }),
         }
     })}>
 

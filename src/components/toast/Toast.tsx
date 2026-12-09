@@ -15,7 +15,11 @@ import {
 import {Text} from "../text/Text"
 import {Flex} from "../flex/Flex";
 
-export interface ToastProps extends Omit<Component<HTMLDivElement>, "title" | "id"> {
+// motion.div replaces these DOM handlers with its own gesture/animation callbacks,
+// so the DOM-typed versions cannot be passed through
+type MotionConflictingProps = "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart" | "onAnimationEnd" | "onAnimationIteration"
+
+export interface ToastProps extends Omit<Component<HTMLDivElement>, "title" | "id" | MotionConflictingProps> {
     children?: React.ReactNode | React.ReactNode[]
     id: string | number
     title: React.ReactNode
@@ -45,7 +49,7 @@ export function toast({wrapper, ...toast}: Omit<ToastProps, 'id'> & {wrapper?: (
 }
 
 export function Toast(props: ToastProps) {
-    const {color = "secondary", icon, title, children, duration = 4000, ...rest} = props
+    const {id, color = "secondary", icon, title, children, duration = 4000, ...rest} = props
 
     const preset = isPresetColor(color)
     //custom colors are not backed by a SCSS class, so apply them inline and fall back to the base toast styling
@@ -65,7 +69,7 @@ export function Toast(props: ToastProps) {
             initial={initial}
             animate={animate}
             transition={transition}
-            {...mergeComponentProps(`toast toast--${preset ? color : "secondary"}`, {...rest, ...customStyle})}>
+            {...mergeComponentProps(`toast toast--${preset ? color : "secondary"}`, {...rest, ...customStyle, id: String(id)})}>
             <Flex className={"toast__header"}>
                 <Flex className={"toast__header-wrapper"}>
                     {icon ?? (preset && <ToastIcon color={color}/>)}

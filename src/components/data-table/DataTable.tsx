@@ -72,28 +72,20 @@ export const DataTable = <T, >(props: DataTableProps<T>) => {
     const childArray: Array<DataTableRowRenderer<T> | React.ReactNode> = Array.isArray(children) ? children : [children]
     const renderRow = childArray.find((child): child is DataTableRowRenderer<T> => typeof child === "function")
     const headerNode = childArray.find((child) => React.isValidElement(child) && child.type === DataTableHeader) as React.ReactNode
-    const footerNodes = childArray.filter((child) => typeof child !== "function" && child !== headerNode) as React.ReactNode[]
+
+    const footerNodes = childArray.filter((child) => typeof child !== "function" && child !== headerNode
+        && child !== null && child !== undefined && typeof child !== "boolean") as React.ReactNode[]
 
     const filteredData = data.filter(item => {
         return Object.entries(filter || {}).every(([key, {operator, value}]) => {
 
             const itemValue = getNestedValue(item, key);
+            const itemValues: unknown[] = Array.isArray(itemValue) ? itemValue : [itemValue]
+            const filterValues: unknown[] = Array.isArray(value) ? value : [value]
+            const isOneOf = filterValues.some(val => itemValues.includes(val))
 
-            if (operator === "isOneOf" && !Array.isArray(value) && !Array.isArray(itemValue)) {
-                return itemValue === value;
-            }
-
-            if (operator === "isOneOf" && !Array.isArray(value) && Array.isArray(itemValue)) {
-                return Array.from(itemValue).includes(value)
-            }
-
-            if (operator === "isOneOf" && Array.isArray(value) && !Array.isArray(itemValue)) {
-                return Array.from(value).some(val => val === itemValue)
-            }
-
-            if (operator === "isOneOf" && Array.isArray(value) && Array.isArray(itemValue)) {
-                return Array.from(value).some(val => Array.from(itemValue).includes(val))
-            }
+            if (operator === "isOneOf") return isOneOf
+            if (operator === "isNotOneOf") return !isOneOf
 
             return false
 
@@ -128,31 +120,79 @@ export const DataTable = <T, >(props: DataTableProps<T>) => {
         ? sortedData.slice(currentPage * pageSize, currentPage * pageSize + pageSize)
         : typeof limit === "number" ? sortedData.slice(0, limit) : sortedData
 
+    const selectable = !!onSelect
+    
+    const [selectedItem, setSelectedItem] = React.useState<T | undefined>(undefined)
+    const selectedIndex = selectable ? visibleData.indexOf(selectedItem as T) : -1
+
+    const selectItem = (item: T | undefined) => {
+        setSelectedItem(item)
+        onSelect?.(item)
+    }
+
+    const handleRowKeyDown = (event: React.KeyboardEvent<HTMLTableRowElement>, item: T) => {
+        if (event.target !== event.currentTarget) return
+
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault()
+            selectItem(item)
+            return
+        }
+
+        const row = event.currentTarget
+        const target = event.key === "ArrowDown" ? row.nextElementSibling
+            : event.key === "ArrowUp" ? row.previousElementSibling
+                : event.key === "Home" ? row.parentElement?.firstElementChild
+                    : event.key === "End" ? row.parentElement?.lastElementChild
+                        : undefined
+
+        if (target === undefined) return
+        event.preventDefault()
+        if (target instanceof HTMLElement && target.hasAttribute("tabindex")) target.focus()
+    }
+
     // @ts-ignore
-    const table = <table {...mergeComponentProps("data-table", rest)}>
+    const table = <table {...mergeComponentProps("data-table", {...(selectable ? {role: "grid"} : {}), ...rest})}>
         {headerNode}
         <tbody>
         {visibleData.map((item, i) => {
-            return <tr key={i} className={"data-table__row"} onClick={() => onSelect?.(item)}>
+            if (!selectable) return <tr key={i} className={"data-table__row"}>
+                {renderRow?.(item, i)}
+            </tr>
+
+            const isSelected = i === selectedIndex
+            // roving tabindex: only one row is in the tab order, arrow keys move between rows
+            const inTabOrder = selectedIndex === -1 ? i === 0 : isSelected
+
+            return <tr key={i}
+                       className={"data-table__row data-table__row--selectable"}
+                       tabIndex={inTabOrder ? 0 : -1}
+                       aria-selected={isSelected}
+                       onClick={() => selectItem(item)}
+                       onKeyDown={event => handleRowKeyDown(event, item)}>
                 {renderRow?.(item, i)}
             </tr>
         })}
         {sortedData.length === 0 && !loading && emptyComponent ? (
-            <tr className={"data-table__row"} onClick={() => onSelect?.(undefined)}>
+            <tr className={"data-table__row"} onClick={() => selectItem(undefined)}>
                 {emptyComponent}
             </tr>
         ) : null}
         </tbody>
     </table>
 
-    if (!pagination) return table
+    const withFooter = <Flex style={{flexDirection: "column", gap: "0.5rem"}}>
+        {table}
+        {footerNodes.map((node, i) => <React.Fragment key={i}>{node}</React.Fragment>)}
+    </Flex>
+
+    // Without footer content the table is returned bare, so the markup of a plain
+    // table stays exactly as before.
+    if (!pagination) return footerNodes.length ? withFooter : table
 
     // DataTable owns the pagination state and provides the context that the controls
     // (e.g. a <DataTablePagination/> placed as a child) read from.
     return <DataTablePaginationContext.Provider value={{page: currentPage, pageCount, setPage}}>
-        <Flex style={{flexDirection: "column", gap: "0.5rem"}}>
-            {table}
-            {footerNodes.map((node, i) => <React.Fragment key={i}>{node}</React.Fragment>)}
-        </Flex>
+        {withFooter}
     </DataTablePaginationContext.Provider>
 }

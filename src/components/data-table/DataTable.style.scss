@@ -30,11 +30,21 @@
 
     &:hover {
       background: rgba(255,255,255, .05);
-      cursor: pointer;
     }
 
-    &:active {
-      background: rgba(255,255,255, .1);
+    &--selectable {
+      cursor: pointer;
+      outline: none;
+
+      // keyboard focus is shown like hover, without a ring; declared first so a
+      // focused selected row keeps the stronger selected background
+      &:focus-visible {
+        background: rgba(255,255,255, .05);
+      }
+
+      &:active, &[aria-selected=true] {
+        background: rgba(255,255,255, .1);
+      }
     }
 
     td:last-child {
